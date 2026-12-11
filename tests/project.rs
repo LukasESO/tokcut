@@ -134,3 +134,31 @@ fn check_returns_exit_code_one_when_budget_is_exceeded() {
     assert_eq!(output.status.code(), Some(1));
     assert!(String::from_utf8_lossy(&output.stderr).contains("Token budget exceeded"));
 }
+
+#[test]
+fn stats_json_returns_top_files_ranked_by_estimated_tokens() {
+    let directory = tempfile::tempdir().expect("temporary directory");
+    fs::write(directory.path().join("small.rs"), "a").expect("write small source");
+    fs::write(
+        directory.path().join("large.rs"),
+        "this is a much longer source file with many more words",
+    )
+    .expect("write large source");
+
+    let output = Command::new(env!("CARGO_BIN_EXE_tokcut"))
+        .args([
+            "stats",
+            directory.path().to_str().expect("utf-8 path"),
+            "--top",
+            "1",
+            "--json",
+        ])
+        .output()
+        .expect("run tokcut stats");
+    assert!(output.status.success());
+    let value: serde_json::Value =
+        serde_json::from_slice(&output.stdout).expect("parse stats json");
+    assert!(value["total_tokens"].as_u64().expect("total") > 0);
+    assert_eq!(value["files"].as_array().expect("files").len(), 1);
+    assert_eq!(value["files"][0]["path"], "large.rs");
+}

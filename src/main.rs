@@ -132,23 +132,22 @@ fn scan(args: &ScanArgs) -> Result<Vec<FileReport>, tokcut::TokcutError> {
 
 fn stats(args: StatsArgs) -> Result<(), Box<dyn std::error::Error>> {
     let mut reports = scan(&args.scan)?;
-    let total_tokens: usize = reports.iter().map(|report| report.tokens).sum();
+    let total_tokens = total_tokens(&reports);
+    reports.sort_by(|left, right| {
+        right
+            .tokens
+            .cmp(&left.tokens)
+            .then_with(|| left.path.cmp(&right.path))
+    });
     if args.json {
-        reports.sort_by(|left, right| left.path.cmp(&right.path));
         println!(
             "{}",
             serde_json::to_string_pretty(&StatsOutput {
                 total_tokens,
-                files: &reports
+                files: &reports[..reports.len().min(args.top)]
             })?
         );
     } else {
-        reports.sort_by(|left, right| {
-            right
-                .tokens
-                .cmp(&left.tokens)
-                .then_with(|| left.path.cmp(&right.path))
-        });
         println!(
             "Total: {total_tokens} estimated tokens in {} files",
             reports.len()
@@ -181,7 +180,7 @@ fn pack(args: PackArgs) -> Result<(), Box<dyn std::error::Error>> {
 
 fn check(args: CheckArgs) -> Result<(), Box<dyn std::error::Error>> {
     let reports = scan(&args.scan)?;
-    let total_tokens: usize = reports.iter().map(|report| report.tokens).sum();
+    let total_tokens = total_tokens(&reports);
     if total_tokens > args.max_tokens {
         eprintln!(
             "Token budget exceeded: {total_tokens} estimated tokens > {} maximum",
@@ -194,4 +193,10 @@ fn check(args: CheckArgs) -> Result<(), Box<dyn std::error::Error>> {
         args.max_tokens
     );
     Ok(())
+}
+
+fn total_tokens(reports: &[FileReport]) -> usize {
+    reports
+        .iter()
+        .fold(0usize, |total, report| total.saturating_add(report.tokens))
 }
