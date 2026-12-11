@@ -1,7 +1,6 @@
 # tokcut
 
 [![CI](https://github.com/LukasESO/tokcut/actions/workflows/ci.yml/badge.svg)](https://github.com/LukasESO/tokcut/actions/workflows/ci.yml)
-[![Crates.io](https://img.shields.io/crates/v/tokcut.svg)](https://crates.io/crates/tokcut)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
 `tokcut` is an offline-first Rust library and CLI for estimating repository token budgets and packaging source files into clean context for LLM prompts.
@@ -11,7 +10,7 @@
 ## Install
 
 ```sh
-cargo install tokcut
+cargo install --git https://github.com/LukasESO/tokcut --branch main
 ```
 
 The binary does not download models, call external services, or access the network at runtime.
@@ -48,7 +47,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
-      - run: cargo install tokcut
+      - run: cargo install --git https://github.com/LukasESO/tokcut --branch main
       - run: tokcut check . --max-tokens 120000
 ```
 
