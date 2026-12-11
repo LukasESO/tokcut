@@ -88,6 +88,9 @@ pub fn scan_directory_with_options(
                     return ignore::WalkState::Continue;
                 }
             };
+            if entry.file_name() == ".git" {
+                return ignore::WalkState::Skip;
+            }
             if !entry.file_type().is_some_and(|kind| kind.is_file()) {
                 return ignore::WalkState::Continue;
             }

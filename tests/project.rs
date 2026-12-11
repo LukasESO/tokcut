@@ -18,6 +18,8 @@ fn estimates_text_deterministically_and_splits_code_identifiers() {
 fn scan_respects_git_and_tokcut_ignore_and_skips_binary_files() {
     let directory = tempfile::tempdir().expect("temporary directory");
     fs::create_dir(directory.path().join(".git")).expect("create repository marker");
+    fs::write(directory.path().join(".git/config"), "repository metadata")
+        .expect("write repository metadata");
     fs::write(directory.path().join(".gitignore"), "ignored.rs\n").expect("write gitignore");
     fs::write(directory.path().join(".tokcutignore"), "private.rs\n").expect("write tokcutignore");
     fs::write(directory.path().join("keep.rs"), "fn main() {}\n").expect("write source");
@@ -31,6 +33,7 @@ fn scan_respects_git_and_tokcut_ignore_and_skips_binary_files() {
     assert!(!paths.contains(&"ignored.rs"));
     assert!(!paths.contains(&"private.rs"));
     assert!(!paths.contains(&"binary.dat"));
+    assert!(!paths.contains(&".git/config"));
 }
 
 #[test]
